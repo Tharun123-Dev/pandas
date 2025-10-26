@@ -1,0 +1,22 @@
+pandas---panel+data analysis
+---------------------
+pandas is a python library used for working with datasets
+--it has  functions for analyzing , cleaning , exploring and manipulating data
+--
+---------------------------
+the name pandas has a reference to both "panel data and python"
+data analysis and was created  by wes mckinney in 2008
+
+features
+----------------
+multiple file fotmatted supported
+great handlind data
+handling missing data
+cleaning up dataalignment and indexing
+merging and joining of datasetspython supported
+visualize
+input and output tools
+optimize performance
+lot of time series
+grouping
+unique datamaskdata

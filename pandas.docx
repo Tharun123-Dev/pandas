@@ -1,0 +1,683 @@
+Complete Pandas Methods Guide — Examples & Explanations
+This reference contains commonly used pandas methods grouped by category. Each entry includes: Purpose, Syntax, Example, and (where helpful) Notes or Expected Output.
+Generated for you on request.
+1. Data Creation
+pd.DataFrame()
+Purpose: Create a 2D labeled table (rows + columns).
+Syntax:
+pd.DataFrame(data, index=None, columns=None, dtype=None, copy=False)
+Example:
+import pandas as pd
+
+data = {'Name':['Alice','Bob'], 'Age':[25,30]}
+
+df = pd.DataFrame(data)
+print(df)
+# Expected output:
+#    Name  Age
+#0  Alice   25
+#1    Bob   30
+Notes:
+data can be dict of lists, list of dicts, NumPy arrays, etc. columns controls order.
+
+pd.Series()
+Purpose: Create a 1D labeled array (single column-like).
+Syntax:
+pd.Series(data, index=None, dtype=None, name=None)
+Example:
+s = pd.Series([10,20,30], index=['a','b','c'])
+print(s)
+# Expected output:
+#a 10
+#b 20
+#c 30
+#dtype: int64
+Notes:
+Series acts like numpy array + index labels; supports vectorized ops.
+
+2. Data Input / Output
+pd.read_csv()
+Purpose: Read CSV file into DataFrame.
+Syntax:
+pd.read_csv(filepath_or_buffer, sep=',', header='infer', usecols=None, dtype=None, parse_dates=False)
+Example:
+df = pd.read_csv('data.csv')
+print(df.head())
+Notes:
+Common params: usecols, dtype, parse_dates, na_values, nrows, chunksize.
+
+DataFrame.to_csv()
+Purpose: Write DataFrame to CSV.
+Syntax:
+df.to_csv(path_or_buf, index=True, header=True, sep=',')
+Example:
+df.to_csv('out.csv', index=False)
+Notes:
+Set index=False to avoid saving the row index.
+
+pd.read_excel() / DataFrame.to_excel()
+Purpose: Read/write Excel (.xlsx/.xls).
+Syntax:
+pd.read_excel(io, sheet_name=0, usecols=None)
+df.to_excel(excel_writer, sheet_name='Sheet1', index=True)
+Example:
+df = pd.read_excel('data.xlsx', sheet_name=0)
+df.to_excel('out.xlsx', index=False)
+Notes:
+Requires openpyxl for .xlsx.
+
+pd.read_json() / DataFrame.to_json()
+Purpose: Read/write JSON.
+Syntax:
+pd.read_json(path_or_buf)
+df.to_json(path_or_buf)
+Example:
+df = pd.read_json('data.json')
+df.to_json('out.json')
+Notes:
+JSON orient options: records, split, index, columns, values.
+
+pd.read_sql()
+Purpose: Read SQL query or table into DataFrame.
+Syntax:
+pd.read_sql(sql, con, index_col=None, params=None)
+Example:
+import sqlite3
+con = sqlite3.connect('my.db')
+df = pd.read_sql('SELECT * FROM users', con)
+con.close()
+Notes:
+Accepts SQLAlchemy connections too.
+
+3. Data Inspection
+DataFrame.head() / tail()
+Purpose: View first or last n rows.
+Syntax:
+df.head(n=5)
+df.tail(n=5)
+Example:
+df.head(3)
+# shows first 3 rows
+Notes:
+Useful for quick data sanity checks.
+
+DataFrame.info()
+Purpose: Summary of DataFrame schema and non-null counts.
+Syntax:
+df.info(verbose=None, buf=None, max_cols=None)
+Example:
+df.info()
+# prints dtypes and non-null counts
+Notes:
+Shows memory usage; use df.info(memory_usage='deep') for accurate memory.
+
+DataFrame.describe()
+Purpose: Descriptive statistics for numeric (and optionally object) columns.
+Syntax:
+df.describe(percentiles=None, include=None, exclude=None)
+Example:
+df.describe()
+# shows count, mean, std, min, 25%, 50%, 75%, max
+Notes:
+Pass include='all' to describe non-numeric columns too.
+
+DataFrame.shape / columns / index / dtypes
+Purpose: Basic properties.
+Syntax:
+df.shape
+df.columns
+df.index
+df.dtypes
+Example:
+print(df.shape)
+print(df.columns)
+print(df.dtypes)
+Notes:
+shape returns (rows, cols).
+
+4. Selection & Access
+loc[]
+Purpose: Label-based selection (rows / columns by label).
+Syntax:
+df.loc[row_label, col_label]
+# supports slices, lists and boolean masks
+Example:
+df.loc[0, 'Name']
+df.loc[:, ['Name','Age']]
+df.loc[df['Age']>25, 'Name']
+Notes:
+loc includes the end of slice if labels are used.
+
+iloc[]
+Purpose: Position-based selection (integer locations).
+Syntax:
+df.iloc[row_pos, col_pos]
+Example:
+df.iloc[0,0]
+df.iloc[0:3, 1:3]
+Notes:
+Uses Python-style end-exclusive slicing.
+
+at / iat
+Purpose: Fast scalar access: at (label) iat (integer).
+Syntax:
+df.at[row_label, col_label]
+df.iat[row_pos, col_pos]
+Example:
+df.at[1,'Age']
+df.iat[1,1]
+Notes:
+Faster than loc/iloc for single element access.
+
+DataFrame.get() / Series.get()
+Purpose: Safe access with default if missing (Series mostly).
+Syntax:
+s.get(key, default=None)
+df.get('col', default=None)
+Example:
+val = df.get('missing_col', 'default')
+Notes:
+Avoid KeyError; returns default for missing labels.
+
+query()
+Purpose: Filter using a query string (readable for complex conditions).
+Syntax:
+df.query(expr, inplace=False, **kwargs)
+Example:
+df.query('Age > 25 and City == "NY"')
+Notes:
+Internal evaluation engine (numexpr) used for speed when available.
+
+5. Filtering & Masking
+Boolean indexing
+Purpose: Filter rows with boolean conditions.
+Syntax:
+df[mask]
+mask = (df['Age'] > 25) & (df['City'] == 'NY')
+Example:
+df[(df['Age']>25) & (df['City']=='NY')]
+Notes:
+Parentheses required for combined conditions due to operator precedence.
+
+isin()
+Purpose: Filter rows where column value is in a list-like.
+Syntax:
+df[df['col'].isin(values)]
+Example:
+df[df['Name'].isin(['Alice','Eve'])]
+Notes:
+Also available for Series: s.isin([...]).
+
+between()
+Purpose: Filter values between left and right inclusive.
+Syntax:
+df[df['col'].between(left, right)]
+Example:
+df[df['Age'].between(20,30)]
+Notes:
+Inclusive of both ends.
+
+isnull() / notnull()
+Purpose: Detect missing values (NaN / None).
+Syntax:
+df.isnull()
+df.notnull()
+Example:
+df[df['Age'].isnull()]
+Notes:
+Useful before dropna/fillna.
+
+6. Data Cleaning
+dropna()
+Purpose: Drop rows or columns with missing values.
+Syntax:
+df.dropna(axis=0, how='any', thresh=None, subset=None, inplace=False)
+Example:
+df.dropna(inplace=True)
+# drops rows with any NaN
+Notes:
+how='all' drops only if all values are NaN; thresh sets minimum non-NA required.
+
+fillna()
+Purpose: Fill missing values with a scalar, method or dict.
+Syntax:
+df.fillna(value=None, method=None, axis=None, inplace=False)
+Example:
+df['Age'].fillna(df['Age'].mean(), inplace=True)
+# or df.fillna({'Age':0, 'Name':'Unknown'})
+Notes:
+method='ffill' or 'bfill' propagate values forward/backward.
+
+replace()
+Purpose: Replace specified values throughout DataFrame.
+Syntax:
+df.replace(to_replace=None, value=None, inplace=False)
+Example:
+df.replace({'Bob':'Robert', 0:np.nan}, inplace=True)
+Notes:
+Can use regex=True for pattern replacements.
+
+drop_duplicates() / duplicated()
+Purpose: Identify or remove duplicate rows.
+Syntax:
+df.duplicated(subset=None, keep='first')
+df.drop_duplicates(subset=None, keep='first', inplace=False)
+Example:
+df.drop_duplicates(inplace=True)
+Notes:
+subset parameter limits columns considered for duplicates. keep can be 'first','last',False.
+
+astype()
+Purpose: Cast a column to a different dtype.
+Syntax:
+df['col'] = df['col'].astype(new_type)
+Example:
+df['Age'] = df['Age'].astype(float)
+Notes:
+Use with caution; invalid casts raise errors unless using errors='ignore' in newer pandas.
+
+rename()
+Purpose: Rename columns or index labels.
+Syntax:
+df.rename(columns={'old':'new'}, index=None, inplace=False)
+Example:
+df.rename(columns={'Age':'Years'}, inplace=True)
+Notes:
+Use inplace=True to modify in place or assign returned df.
+
+applymap()
+Purpose: Apply function elementwise to entire DataFrame.
+Syntax:
+df.applymap(func)
+Example:
+df = df.applymap(lambda x: x.strip() if isinstance(x,str) else x)
+Notes:
+For elementwise operations on DataFrame; for Series use map/apply.
+
+7. Sorting & Ranking
+sort_values()
+Purpose: Sort DataFrame by column(s).
+Syntax:
+df.sort_values(by='col' or ['c1','c2'], ascending=True, inplace=False)
+Example:
+df.sort_values(by='Age', ascending=False)
+Notes:
+Use inplace=True to modify original; kind parameter chooses algorithm.
+
+sort_index()
+Purpose: Sort by index labels.
+Syntax:
+df.sort_index(axis=0, level=None, ascending=True)
+Example:
+df.sort_index(ascending=False)
+Notes:
+Useful after operations that shuffled index.
+
+rank()
+Purpose: Compute numerical data ranks (1..n).
+Syntax:
+df['rank'] = df['col'].rank(method='average', ascending=True)
+Example:
+df['Rank'] = df['Age'].rank(ascending=False)
+Notes:
+method controls tie-breaking: average, min, max, dense, first.
+
+8. Aggregation & Statistics
+sum, mean, median, std, var, min, max, count
+Purpose: Basic numeric aggregations on Series/DataFrame columns.
+Syntax:
+df['col'].sum()
+df['col'].mean()
+df['col'].std()
+Example:
+total = df['Sales'].sum()
+avg = df['Sales'].mean()
+Notes:
+Most functions skip NaNs by default.
+
+value_counts()
+Purpose: Count unique occurrences for Series.
+Syntax:
+s.value_counts(dropna=True, normalize=False)
+Example:
+df['City'].value_counts()
+# e.g. NY:10, LA:7
+Notes:
+Set normalize=True to get proportions.
+
+groupby()
+Purpose: Group rows by key(s) and aggregate.
+Syntax:
+df.groupby('key')[['col']].agg(func)
+Example:
+df.groupby('City')['Sales'].sum()
+# sum sales per city
+Notes:
+GroupBy returns object; use agg/apply/transform to compute.
+
+agg()
+Purpose: Apply one or more aggregations to columns.
+Syntax:
+df.agg({'Sales':['sum','mean'], 'Qty':'sum'})
+Example:
+df.agg({'Age':['mean','min','max']})
+Notes:
+agg accepts dict mapping column->list of funcs or list of funcs.
+
+pivot_table()
+Purpose: Create spreadsheet-style pivot table with aggregation.
+Syntax:
+pd.pivot_table(df, values='val', index=['r'], columns=['c'], aggfunc='mean', fill_value=None)
+Example:
+pd.pivot_table(df, values='Sales', index='Region', columns='Month', aggfunc='sum')
+Notes:
+Handles duplicates via aggfunc; supports margins=True for totals.
+
+9. Combining & Merging
+pd.concat()
+Purpose: Concatenate DataFrames along an axis.
+Syntax:
+pd.concat([df1, df2], axis=0, join='outer', ignore_index=False)
+Example:
+pd.concat([df1, df2], axis=0, ignore_index=True)
+Notes:
+ignore_index=True resets index on the result. join='inner' intersects columns.
+
+pd.merge()
+Purpose: Database-style joins between DataFrames.
+Syntax:
+pd.merge(left, right, how='inner', on=None, left_on=None, right_on=None)
+Example:
+pd.merge(df1, df2, on='ID', how='left')
+Notes:
+how can be 'left','right','inner','outer'. Use suffixes to distinguish columns.
+
+DataFrame.join()
+Purpose: Join columns of another DataFrame on index or key.
+Syntax:
+df1.join(df2, on=None, how='left')
+Example:
+df1.join(df2.set_index('ID'), on='ID')
+Notes:
+Join is convenient when joining on index; merge is more general for column keys.
+
+combine_first()
+Purpose: Update null elements with value from another DataFrame.
+Syntax:
+df1.combine_first(df2)
+Example:
+df1.combine_first(df2)
+# fills NaNs in df1 using df2 values
+Notes:
+Useful for filling missing data from a secondary source.
+
+10. Reshaping & Pivoting
+pivot()
+Purpose: Reshape data (long->wide) given unique index/columns.
+Syntax:
+df.pivot(index, columns, values)
+Example:
+df.pivot(index='Name', columns='Subject', values='Score')
+Notes:
+Raises if pivot results in duplicate index/column pairs. Use pivot_table to aggregate.
+
+melt()
+Purpose: Unpivot wide->long (reverse pivot).
+Syntax:
+pd.melt(df, id_vars=None, value_vars=None, var_name=None, value_name='value')
+Example:
+pd.melt(df, id_vars=['Name'], value_vars=['Math','Eng'], var_name='Subject', value_name='Score')
+Notes:
+Useful for normalizing data for plotting or analysis.
+
+stack() / unstack()
+Purpose: Pivot levels of index to columns and back.
+Syntax:
+df.stack()
+df.unstack(level=-1)
+Example:
+stacked = df.stack()
+unstacked = stacked.unstack()
+Notes:
+Stack moves column labels into inner-most index level.
+
+transpose (T)
+Purpose: Transpose rows and columns.
+Syntax:
+df.T
+Example:
+df.T
+Notes:
+Useful when switching axes; watch types for heterogeneous data.
+
+11. Index Operations
+set_index()
+Purpose: Set a column as index.
+Syntax:
+df.set_index(keys, inplace=False, drop=True)
+Example:
+df.set_index('Name', inplace=True)
+Notes:
+drop=False keeps the column as well.
+
+reset_index()
+Purpose: Reset index back to default integer index.
+Syntax:
+df.reset_index(level=None, drop=False, inplace=False)
+Example:
+df.reset_index(inplace=True)
+Notes:
+drop=True discards index instead of making it a column.
+
+reindex()
+Purpose: Conform to new index, optionally filling missing values.
+Syntax:
+df.reindex(index=new_index, columns=new_columns, fill_value=None)
+Example:
+df.reindex([2,1,0])
+Notes:
+Adds NaNs for missing labels; use fill_value to replace.
+
+sort_index()
+Purpose: Sort by index labels.
+Syntax:
+df.sort_index(axis=0, ascending=True)
+Example:
+df.sort_index()
+Notes:
+Can sort by multi-index level with level parameter.
+
+12. Time Series
+to_datetime()
+Purpose: Convert argument to datetime dtype.
+Syntax:
+pd.to_datetime(arg, errors='raise', dayfirst=False, utc=None)
+Example:
+df['Date'] = pd.to_datetime(df['Date'])
+Notes:
+Converts strings, integers (epoch), or lists to datetime.
+
+set_index with datetime
+Purpose: Use datetime index for resampling/time ops.
+Syntax:
+df.set_index(pd.to_datetime(df['Date']), inplace=True)
+# or df.set_index('Date', inplace=True)
+Example:
+df.set_index('Date', inplace=True)
+res = df.resample('M').mean()
+Notes:
+Index must be datetime-like for resample.
+
+resample()
+Purpose: Group time-series data by a new frequency (like SQL GROUP BY time).
+Syntax:
+df.resample(rule, how=None)
+# e.g. df.resample('M').sum()
+Example:
+df.resample('D').sum()
+Notes:
+Rule uses pandas offset aliases like 'D','M','W','H'.
+
+shift()
+Purpose: Shift index by desired number of periods (lag/lead).
+Syntax:
+df['prev'] = df['value'].shift(1)
+Example:
+df['next'] = df['value'].shift(-1)
+Notes:
+Useful to create lag features for time-series models.
+
+rolling() / expanding()
+Purpose: Apply window functions.
+Syntax:
+df['col'].rolling(window=3).mean()
+df['col'].expanding().sum()
+Example:
+df['roll_mean'] = df['Sales'].rolling(7).mean()
+Notes:
+rolling requires sorted by time; min_periods controls minimum observations.
+
+13. Apply & Transformations
+apply()
+Purpose: Apply function along axis of DataFrame or to Series.
+Syntax:
+df.apply(func, axis=0)
+# Series.apply(func)
+Example:
+df['NextAge'] = df['Age'].apply(lambda x: x+1)
+Notes:
+axis=0 applies to columns, axis=1 applies to rows.
+
+map()
+Purpose: Map values of Series using dict or function.
+Syntax:
+s.map(arg, na_action=None)
+Example:
+df['CityFull'] = df['City'].map({'NY':'New York','LA':'Los Angeles'})
+Notes:
+map works on Series only. For DataFrame-wide mapping, use applymap.
+
+transform()
+Purpose: Return an object that is the same shape as input; useful after groupby.
+Syntax:
+df.groupby('key')['val'].transform(func)
+Example:
+df['zscore'] = df.groupby('Group')['Value'].transform(lambda x: (x-x.mean())/x.std())
+Notes:
+transform preserves index alignment.
+
+pipe()
+Purpose: Apply custom function for method chaining.
+Syntax:
+df.pipe(func, *args, **kwargs)
+Example:
+def add_col(d):
+    d['new'] = 1
+    return d
+
+df = df.pipe(add_col)
+Notes:
+Helps readability in long method chains.
+
+14. Visualization
+DataFrame.plot / Series.plot
+Purpose: Quick plotting using matplotlib backend.
+Syntax:
+df.plot(x='colx', y='coly', kind='line')
+series.plot(kind='bar')
+Example:
+df.plot(x='Name', y='Age', kind='bar')
+Notes:
+Requires matplotlib installed. For complex plots prefer seaborn or matplotlib directly.
+
+15. String & Text Operations
+.str accessor
+Purpose: Vectorized string methods on Series of dtype object or string.
+Syntax:
+s.str.lower()
+s.str.contains('pat')
+s.str.replace('a','b', regex=True)
+Example:
+df['Name'].str.upper()
+df['Name'].str.contains('AL')
+Notes:
+Avoid Python loops; .str is optimized in pandas.
+
+extract / contains / replace (regex)
+Purpose: Regex-based extraction or replacement.
+Syntax:
+s.str.extract(r'(pattern)')
+s.str.replace('old','new', regex=True)
+Example:
+df['code'].str.extract(r'([A-Z]+)')
+Notes:
+extract returns DataFrame if multiple groups.
+
+16. Duplicates & Missing Detection
+isnull() / notnull()
+Purpose: Detect missing values (NaN).
+Syntax:
+df.isnull()
+df.notnull()
+Example:
+df[df['col'].isnull()]
+Notes:
+Also use isna()/notna() aliases.
+
+duplicated()
+Purpose: Mark duplicates as boolean Series.
+Syntax:
+df.duplicated(subset=None, keep='first')
+Example:
+df[df.duplicated()]
+Notes:
+Use subset to specify columns; keep=False marks all duplicates True.
+
+17. Miscellaneous Utilities
+copy()
+Purpose: Return deep copy of DataFrame.
+Syntax:
+df_copy = df.copy(deep=True)
+Example:
+df2 = df.copy()
+# modify df2 without changing df
+Notes:
+Shallow copy with deep=False may share data.
+
+memory_usage()
+Purpose: Return memory usage per column.
+Syntax:
+df.memory_usage(deep=False)
+Example:
+df.memory_usage(deep=True)
+Notes:
+deep=True accounts for object dtype sizes.
+
+to_numpy()
+Purpose: Convert DataFrame/Series to NumPy array.
+Syntax:
+arr = df.to_numpy()
+Example:
+arr = df[['Age','Score']].to_numpy()
+# shape (n_rows, n_cols)
+Notes:
+Use values (deprecated) instead historically.
+
+eval()
+Purpose: Evaluate expressions using pandas eval engine.
+Syntax:
+df.eval('C = A + B', inplace=False)
+Example:
+df.eval('Total = Price * Qty')
+Notes:
+Faster than Python for large arrays when numexpr is available.
+
+query() (again)
+Purpose: Filter rows using expression language (already added).
+Syntax:
+df.query('A > 2')
+Example:
+df.query('Age > 25')
+Notes:
+Shown earlier; included for completeness.
+

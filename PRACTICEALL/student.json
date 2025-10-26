@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "Tharun Nani",
+    "age": 21,
+    "course": "Python Full Stack Development",
+    "email": "tharun@example.com",
+    "marks": {
+      "python": 85,
+      "javascript": 78,
+      "database": 90
+    }
+  },
+  {
+    "id": 2,
+    "name": "Priya Sharma",
+    "age": 22,
+    "course": "AI and Machine Learning",
+    "email": "priya@example.com",
+    "marks": {
+      "python": 92,
+      "ml": 88,
+      "data_science": 95
+    }
+  },
+  {
+    "id": 3,
+    "name": "Rahul Verma",
+    "age": 20,
+    "course": "Web Development",
+    "email": "rahul@example.com",
+    "marks": {
+      "html": 80,
+      "css": 85,
+      "javascript": 82
+    }
+  }
+]

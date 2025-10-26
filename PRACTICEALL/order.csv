@@ -1,0 +1,11 @@
+order_id,CustomerName,Product,Category,Quantity,Price,OrderDate,Status,PaymentMode,City
+1001,Tharun Nani,Wireless Mouse,Electronics,2,799,2025-10-18,Delivered,UPI,Hyderabad
+1002,Rajesh Kumar,Smart Watch,Electronics,1,2499,2025-10-19,Pending,Credit Card,Bangalore
+1003,Anjali Singh,Cotton Shirt,Fashion,3,999,2025-10-20,Shipped,Cash on Delivery,Delhi
+1004,Vivek Sharma,Laptop Stand,Accessories,1,1299,2025-10-20,Delivered,Debit Card,Mumbai
+1005,Sneha Reddy,Notebook Stationery,Office Supplies,5,299,2025-10-21,Delivered,UPI,Chennai
+1006,Nani Varma,Power Bank,Electronics,1,1599,2025-10-21,Cancelled,Wallet,Pune
+1007,Ritu Patel,Running Shoes,Sports,2,2199,2025-10-21,Shipped,Credit Card,Ahmedabad
+1008,Harish K,LED Desk Lamp,Home Decor,1,899,2025-10-21,Delivered,UPI,Kochi
+1009,Meena Joshi,Wireless Keyboard,Electronics,1,1399,2025-10-21,Pending,Debit Card,Hyderabad
+1010,Aryan Verma,Travel Backpack,Accessories,1,1899,2025-10-21,Delivered,Cash on Delivery,Mysore
